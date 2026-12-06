@@ -1,8 +1,7 @@
-FROG RUSH v0.1 — demostración local
+FROG RUSH 2.0 — NIGHT SWAMP
+Demostración sin dinero real.
 
-Abre index.html en un navegador moderno. No requiere instalación, Internet ni servidor.
-El archivo contiene HTML, CSS y JavaScript; la escena se dibuja con Canvas 2D, con perspectiva y sombreado para dar apariencia 3D. No es un motor 3D real.
+Abre index.html en un navegador moderno. No necesita dependencias externas.
+Para actualizar tu repositorio, sustituye el archivo index.html de la raíz y confirma los cambios. Cloudflare puede desplegar automáticamente si está conectado al repositorio.
 
-Comienza con 1.000 créditos ficticios. Cada salto tiene 80% de éxito simulado, independiente de los demás. Los multiplicadores son ilustrativos y no constituyen un modelo matemático certificado. Los créditos no tienen valor monetario y no hay depósitos ni retiros reales. El saldo se reinicia al recargar o al pulsar Reiniciar demostración.
-
-No incluye backend, cuentas, conexión con casinos, certificación, modelos 3D ni publicación en Internet. No utilizar para operaciones con dinero real.
+Gráficos Canvas 2D con apariencia 3D; efectos de sonido sintetizados opcionales. No incluye servidor, integración con casinos, dinero real ni certificación.

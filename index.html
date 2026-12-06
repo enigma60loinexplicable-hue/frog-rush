@@ -1,33 +1,215 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Frog Rush 3.2 | Demo 24x</title><style>
-*{box-sizing:border-box}body{margin:0;background:#071c1d;color:#e7f8ee;font:15px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{margin:0;color:#b7ec70;font-size:clamp(25px,5vw,44px);font-weight:950;letter-spacing:-2px}small{color:#a6c7ba}.tag{background:#173c34;border:1px solid #396653;padding:7px 10px;border-radius:20px;font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:16px}.stage,.panel{border:1px solid #31554d;border-radius:20px;background:#102c2c;overflow:hidden}.stage{position:relative;min-height:430px;height:clamp(430px,63vh,690px)}#view{width:100%;height:100%;display:block;position:absolute;inset:0}.hud{position:absolute;left:14px;top:14px;background:#092423dc;padding:10px 16px;border-radius:14px;pointer-events:none}.hud b{display:block;font-size:28px;color:#c9f78e}.status{position:absolute;bottom:12px;left:12px;right:12px;background:#092423dd;padding:12px;border-radius:12px;text-align:center;pointer-events:none}.panel{padding:18px;display:flex;flex-direction:column;gap:12px}.balance{font-size:29px;font-weight:850;color:#d7f6c1}.label{font-size:12px;color:#a7c9bc;letter-spacing:.05em;text-transform:uppercase}button,select,input{font:inherit;border-radius:10px;border:1px solid #40665e;padding:12px;background:#173b37;color:#fff;min-height:46px}button{cursor:pointer;font-weight:800}button:disabled{opacity:.4;cursor:default}button.primary{background:#b9ed75;color:#11271b;border:0}button.secondary{background:#244f4a}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dcfba8;outline-offset:2px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair button{min-width:0}.stats{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #31554d;padding-top:12px}.history{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}.history span{background:#1d4540;border-radius:7px;padding:6px 9px;font-size:12px}.history .loss{background:#523a39}footer{color:#94b3a9;font-size:12px;margin-top:15px;line-height:1.5}#error{position:absolute;inset:0;display:none;place-items:center;background:#102c2c;z-index:2;text-align:center;padding:30px}.tools{display:flex;gap:8px}.tools button{font-size:12px;min-height:36px;padding:8px} @media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr;gap:10px;margin-top:10px}.stage{height:44vh;min-height:300px}.panel{padding:14px;gap:9px}.hud b{font-size:23px}.status{font-size:13px}footer{padding-bottom:10px}}
-</style></head><body><main><header><div><h1>FROG RUSH <span style="font-size:.43em;letter-spacing:1px;color:#e5c786">3.2</span></h1><small>Night River · WebGL 3D</small></div><div class="tag">DEMO · SIN DINERO REAL</div></header><section class="layout"><div class="stage" id="stage"><canvas id="view" aria-label="Rana en un río tridimensional"></canvas><div class="hud"><small>Multiplicador</small><b id="multi">1.00×</b><small id="progress">0 / 15 saltos</small><small id="sessionTimer">Sesión: 00:00</small></div><div class="status" id="status" role="status">Cargando escenario 3D…</div><div id="error">No se pudo iniciar Three.js o WebGL. Comprueba tu conexión y la aceleración gráfica del navegador.</div></div><aside class="panel"><div><div class="label">Saldo ficticio</div><div class="balance" id="balance">1.000</div><small>créditos de demostración</small><small style="display:block;color:#b8d8c6;margin-top:5px">18+ · Solo demo · Juega responsablemente</small></div><label class="label" for="stake">Créditos de la ronda</label><select id="stake"><option>10</option><option selected>20</option><option>50</option><option>100</option></select><div class="tag" style="line-height:1.55">RTP teórico: <b>96%</b> · Ventaja de la casa: <b>4%</b><br>Multiplicador máximo: <b>24.00×</b><br>Probabilidad teórica de llegar a 24×: <b>4%</b><br><small>Resultado fijado al inicio de cada ronda (demo local).</small></div><button class="primary" id="start" disabled>Iniciar ronda</button><div class="pair"><button id="jump" class="secondary" disabled>Saltar</button><button id="collect" class="secondary" disabled>Cobrar</button></div><div class="stats"><small>Créditos de la ronda</small><b id="potential">0</b></div><div class="label">Últimas rondas</div><div id="history" class="history"><small>Sin rondas todavía</small></div><div class="tools"><button id="sound">Sonido: no</button><button id="reset">Reiniciar demo</button></div><small>Cada salto puede fallar. Los créditos no tienen valor monetario. Demo sin apuestas ni premios reales.</small></aside></section><footer>Prototipo experimental. Solo créditos ficticios: sin depósitos, retiros reales, cuentas de usuario ni conexión a operadores. RTP teórico 96% (ventaja matemática 4%); probabilidad de alcanzar 24×: 4% si se completan los 15 saltos. La sesión muestra un temporizador y un aviso de juego responsable como elementos de demostración; esto NO constituye cumplimiento ni certificación Coljuegos. Resultado de demo generado localmente; para operación real se requiere GNA en servidor, trazabilidad, certificación y aprobación aplicables. Three.js se carga desde un CDN.</footer></main><script type="module">
-const $=id=>document.getElementById(id);const fmt=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:2}).format(n);let balance=1000,step=0,bet=20,active=false,busy=false,sound=false,ready=false,history=[],safeSteps=0;const sessionStart=Date.now();let lastTimerPaint=0;const RTP=.96;const mult=[1,1.20,1.40,1.65,1.95,2.35,2.85,3.50,4.35,5.50,7,9,12,16,20,24];const maxStep=mult.length-1;// Probabilidades condicionales calibradas para que cada nivel tenga un retorno teórico del 96%.
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Frog Rush 4.2 | Mobile Loader Fix</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#183c3a 0%,#071c1d 55%);color:#e7f8ee;font:15px system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{margin:0;color:#b7ec70;font-size:clamp(25px,5vw,44px);font-weight:950;letter-spacing:-2px}small{color:#a6c7ba}.tag{background:#173c34;border:1px solid #396653;padding:7px 10px;border-radius:20px;font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:16px}.stage,.panel{border:1px solid #31554d;border-radius:20px;background:#102c2c;box-shadow:0 12px 36px #00131055;overflow:hidden}.stage{position:relative;min-height:430px;height:clamp(430px,63vh,690px)}#view{width:100%;height:100%;display:block;position:absolute;inset:0}.hud{position:absolute;left:14px;top:14px;background:#092423dc;padding:10px 16px;border-radius:14px;pointer-events:none}.hud b{display:block;font-size:28px;color:#c9f78e}.status{position:absolute;bottom:12px;left:12px;right:12px;background:#092423dd;padding:12px;border-radius:12px;text-align:center;pointer-events:none}.panel{padding:18px;display:flex;flex-direction:column;gap:12px}.balance{font-size:29px;font-weight:850;color:#d7f6c1}.label{font-size:12px;color:#a7c9bc;letter-spacing:.05em;text-transform:uppercase}button,select,input{font:inherit;border-radius:10px;border:1px solid #40665e;padding:12px;background:#173b37;color:#fff;min-height:46px}button{cursor:pointer;font-weight:800}button:disabled{opacity:.4;cursor:default}button.primary{background:linear-gradient(180deg,#d2fa93,#a0d85b);color:#11271b;border:0}button.secondary{background:#244f4a}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dcfba8;outline-offset:2px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair button{min-width:0}.stats{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #31554d;padding-top:12px}.history{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}.history span{background:#1d4540;border-radius:7px;padding:6px 9px;font-size:12px}.history .loss{background:#523a39}footer{color:#94b3a9;font-size:12px;margin-top:15px;line-height:1.5}#error{position:absolute;inset:0;display:none;place-items:center;background:#102c2c;z-index:2;text-align:center;padding:30px}.tools{display:flex;gap:8px}.tools button{font-size:12px;min-height:36px;padding:8px} @media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr;gap:10px;margin-top:10px}.stage{height:44vh;min-height:300px}.panel{padding:14px;gap:9px}.hud b{font-size:23px}.status{font-size:13px}footer{padding-bottom:10px}}
+</style></head><body><main><header><div><h1>FROG RUSH <span style="font-size:.43em;letter-spacing:1px;color:#e5c786">4.2</span></h1><small>River Life · Mobile 3D · Water FX · WebGL</small></div><div class="tag">DEMO · SIN DINERO REAL</div></header><section class="layout"><div class="stage" id="stage"><canvas id="view" aria-label="Rana y plataformas en un río tridimensional despejado, sin árboles ni arbustos"></canvas><div class="hud"><small>Multiplicador</small><b id="multi">1.00×</b><small id="progress">0 / 15 saltos</small><small id="sessionTimer">Sesión: 00:00</small></div><div class="status" id="status" role="status">Cargando escenario 3D…</div><div id="error"><div><b>No se pudo iniciar el escenario 3D.</b><p id="errorDetail">Comprueba tu conexión e inténtalo de nuevo.</p><button id="retry3d" class="secondary">Reintentar carga 3D</button></div></div></div><aside class="panel"><div><div class="label">Saldo ficticio</div><div class="balance" id="balance">1.000</div><small>créditos de demostración</small><small style="display:block;color:#b8d8c6;margin-top:5px">18+ · Solo demo · Juega responsablemente</small></div><label class="label" for="stake">Créditos de la ronda</label><select id="stake"><option>10</option><option selected>20</option><option>50</option><option>100</option></select><div class="tag" style="line-height:1.55">RTP teórico: <b>96%</b> · Ventaja de la casa: <b>4%</b><br>Multiplicador máximo: <b>24.10×</b><br>Probabilidad teórica de llegar a 24×: <b>4%</b><br><small>Resultado fijado al inicio de cada ronda (demo local).</small></div><button class="primary" id="start" disabled>Iniciar ronda</button><div class="pair"><button id="jump" class="secondary" disabled>Saltar</button><button id="collect" class="secondary" disabled>Cobrar</button></div><div class="stats"><small>Créditos de la ronda</small><b id="potential">0</b></div><div class="label">Últimas rondas</div><div id="history" class="history"><small>Sin rondas todavía</small></div><div class="tools"><button id="sound" aria-pressed="true">🔊 Sonido: sí</button><button id="testAudio">Probar audio</button><button id="reset">Reiniciar demo</button></div><label class="label" for="volume">Volumen <span id="volumeValue">85%</span></label><input id="volume" type="range" min="0" max="100" value="85" style="width:100%;min-height:30px;padding:0;accent-color:#b7ec70"><small id="audioStatus" role="status">El audio se habilita con tu primer clic.</small><small>Cada salto puede fallar. Los créditos no tienen valor monetario. Demo sin apuestas ni premios reales.</small></aside></section><footer>Frog Rush 4.2 · Prototipo experimental. Solo créditos ficticios: sin depósitos, retiros reales, cuentas de usuario ni conexión a operadores. RTP teórico 96% (ventaja matemática 4%); probabilidad de alcanzar 24×: 4% si se completan los 15 saltos. La sesión muestra un temporizador y un aviso de juego responsable como elementos de demostración; esto NO constituye cumplimiento ni certificación Coljuegos. Resultado de demo generado localmente; para operación real se requiere GNA en servidor, trazabilidad, certificación y aprobación aplicables. Río abierto sin árboles, troncos ni arbustos en escena; cada salto genera chapoteo visible con ondas y salpicaduras. Si falla, la rana y la hoja se hunden y desaparecen completamente bajo el agua. Three.js se carga desde varios CDN alternativos con reintento automático. En móviles se reduce la carga gráfica. Animación de respiración, patas, balanceo de hojas, ondas simultáneas y sonidos de agua opcionales.</footer></main><script type="module">
+const $=id=>document.getElementById(id);const fmt=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:2}).format(n);let balance=1000,step=0,bet=20,active=false,busy=false,sound=true,ready=false,history=[],safeSteps=0;const sessionStart=Date.now();let lastTimerPaint=0;const RTP=.96;const mult=[1,1.20,1.40,1.65,1.95,2.35,2.85,3.50,4.35,5.50,7,9,12,16,20,24];const maxStep=mult.length-1;// Probabilidades condicionales calibradas para que cada nivel tenga un retorno teórico del 96%.
 // P(llegar a m) = 0.96 / m; P(24x) = 4%. Es una demo local, no un RNG de producción.
-const chance=mult.slice(1).map((m,i)=>i===0?RTP/m:mult[i]/m);let ctx;function beep(f=440){if(!sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.045,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.19)}catch{}}function renderUI(){ $('balance').textContent=fmt(balance);$('multi').textContent=mult[step].toFixed(2)+'×';$('progress').textContent=step+' / '+maxStep+' saltos';$('potential').textContent=active?fmt(Math.round(bet*mult[step]*100)/100):'0';$('stake').disabled=active||busy;$('start').disabled=!ready||active||busy||balance<Number($('stake').value);$('jump').disabled=!ready||!active||busy||step>=maxStep;$('collect').disabled=!ready||!active||busy||step===0;$('reset').disabled=busy; }function status(s){$('status').textContent=s}function record(win,value){history.unshift({win,value});history=history.slice(0,7);$('history').replaceChildren(...history.map(h=>{const s=document.createElement('span');s.className=h.win?'':'loss';s.textContent=h.win?'+'+fmt(h.value):'−'+fmt(h.value);return s}))}
-let scene,renderer,camera,frog,water,clock,pads=[],fireflies=[],trees=[],animateJump=null,particles=[],THREE;const spacing=2.55;function at(i){return i*spacing}function placeFrog(){frog.position.set(at(step),.38,0);frog.rotation.set(0,Math.PI/2,0);frog.scale.setScalar(1)}function mat(color,roughness=.65){return new THREE.MeshStandardMaterial({color,roughness})}function mesh(geo,m,parent,x=0,y=0,z=0){let a=new THREE.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a}function sphere(parent,m,x,y,z,sx,sy,sz){const o=mesh(new THREE.SphereGeometry(1,24,16),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o}function splash(x){for(let i=0;i<18;i++){const p=mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:0x91e7d7,transparent:true}),scene,x,.13,0);particles.push({p,v:new THREE.Vector3((Math.random()-.5)*3,Math.random()*2+.7,(Math.random()-.5)*3),life:.7})}}
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x102e36);scene.fog=new THREE.FogExp2(0x102e36,.043);renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(3,7,9);scene.add(new THREE.HemisphereLight(0x92e8de,0x153117,2.1));const sun=new THREE.DirectionalLight(0xffe5ad,3);sun.position.set(-4,10,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;scene.add(sun);const light=new THREE.DirectionalLight(0x4fbfff,1.3);light.position.set(9,4,-5);scene.add(light);
-water=mesh(new THREE.PlaneGeometry(90,45,100,48),new THREE.MeshStandardMaterial({color:0x176766,roughness:.33,metalness:.26}),scene,10,0,0);water.rotation.x=-Math.PI/2;water.castShadow=false;
+const chance=mult.slice(1).map((m,i)=>i===0?RTP/m:mult[i]/m);let ctx,master,volume=.85;
+async function unlockAudio(){
+ if(!sound)return false;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw new Error('Web Audio no disponible');
+  if(!ctx){ctx=new Audio();master=ctx.createGain();master.gain.value=volume;const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-8;limiter.ratio.value=8;master.connect(limiter);limiter.connect(ctx.destination);}
+  if(ctx.state==='suspended'||ctx.state==='interrupted')await ctx.resume();
+  const running=ctx.state==='running';$('audioStatus').textContent=running?'Audio activo.':'Audio pendiente: pulsa Probar audio.';return running;
+ }catch(e){$('audioStatus').textContent='No se pudo activar el audio. Revisa el sonido del navegador.';return false;}
+}
+function tone(from,to,duration,level,type='sine'){
+ const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.02);
+}
+function beep(f=440){if(!sound||!ctx||ctx.state!=='running')return;tone(f,f*.8,.22,.18);}
+function waterSound(mode='land'){
+ if(!sound||!ctx||ctx.state!=='running')return;
+ try{
+ const duration=mode==='sink'?1.15:mode==='takeoff'?.32:.55,t=ctx.currentTime;
+ const length=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,length,ctx.sampleRate),samples=buffer.getChannelData(0);let prev=0;
+ for(let i=0;i<length;i++){const p=i/length,white=Math.random()*2-1;prev=.42*prev+.58*white;const env=Math.min(1,p*100)*Math.exp(-4*p);samples[i]=(.7*prev+.3*white)*env*(.76+.24*Math.sin(p*43)**2);}
+ const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(mode==='sink'?2200:5200,t);filter.frequency.exponentialRampToValueAtTime(mode==='sink'?400:1200,t+duration);gain.gain.value=mode==='sink'?1.15:mode==='takeoff'?.9:1.1;source.connect(filter);filter.connect(gain);gain.connect(master);source.start(t);
+ tone(mode==='sink'?170:mode==='takeoff'?320:260,mode==='sink'?70:110,duration*.65,mode==='sink'?.32:.21);
+ if(mode==='sink'){for(let i=0;i<5;i++){const o=ctx.createOscillator(),g=ctx.createGain(),start=t+.15+i*.12;o.frequency.setValueAtTime(300+i*45,start);o.frequency.exponentialRampToValueAtTime(125+i*20,start+.12);g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(.09,start+.012);g.gain.exponentialRampToValueAtTime(.0001,start+.13);o.connect(g);g.connect(master);o.start(start);o.stop(start+.14);}}
+ }catch(e){$('audioStatus').textContent='Error al reproducir el efecto de agua.';}
+}
+function renderUI(){ $('balance').textContent=fmt(balance);$('multi').textContent=mult[step].toFixed(2)+'×';$('progress').textContent=step+' / '+maxStep+' saltos';$('potential').textContent=active?fmt(Math.round(bet*mult[step]*100)/100):'0';$('stake').disabled=active||busy;$('start').disabled=!ready||active||busy||balance<Number($('stake').value);$('jump').disabled=!ready||!active||busy||step>=maxStep;$('collect').disabled=!ready||!active||busy||step===0;$('reset').disabled=busy; }function status(s){$('status').textContent=s}function record(win,value){history.unshift({win,value});history=history.slice(0,7);$('history').replaceChildren(...history.map(h=>{const s=document.createElement('span');s.className=h.win?'':'loss';s.textContent=h.win?'+'+fmt(h.value):'−'+fmt(h.value);return s}))}
+let scene,renderer,camera,frog,water,clock,pads=[],fireflies=[],animateJump=null,sinkAnimation=null,particles=[],THREE,waterUniforms, frogBody, legs=[], pupils=[], rippleSlot=0,mobileDevice=false;const spacing=2.55;function at(i){return i*spacing}function placeFrog(){frog.position.set(at(step),.38,0);frog.rotation.set(0,Math.PI/2,0);frog.scale.setScalar(1)}function mat(color,roughness=.65){return new THREE.MeshStandardMaterial({color,roughness})}function mesh(geo,m,parent,x=0,y=0,z=0){let a=new THREE.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a}function sphere(parent,m,x,y,z,sx,sy,sz){const o=mesh(new THREE.SphereGeometry(1,24,16),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o}function splash(x,strength=1,mode='land'){
+  // Chapoteo visible: ondas, gotas y espuma. "mode" puede ser takeoff, land o sink.
+  triggerWaterRipple(x,0,strength);waterSound(mode);
+  const countBase = (mode==='takeoff'?12:(mode==='sink'?34:24))*(mobileDevice?.62:1);
+  const count=Math.max(8,Math.round(countBase*strength));
+  for(let i=0;i<count;i++){
+    const size=(.022+Math.random()*.04)*Math.min(1.45,Math.max(.7,strength));
+    const color = mode==='sink' ? (i%3===0?0xe5fffb:0x9ae6d8) : (i%3===0?0xc2fff0:0x79dcca);
+    const p=mesh(new THREE.SphereGeometry(size,8,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}),scene,x+Math.cos(i*2.4)*.78,.18,Math.sin(i*2.4)*.78);
+    p.scale.set(1,1.1+Math.random()*.55,1);
+    const spread = mode==='takeoff'?2.2:(mode==='sink'?4.2:3.2);
+    const lift = mode==='takeoff'?.95:(mode==='sink'?2.7:1.8);
+    particles.push({p,v:new THREE.Vector3((Math.random()-.5)*spread*strength,Math.random()*lift*strength+.25,(Math.random()-.5)*spread*strength),life:mode==='sink'?1.0:.78});
+  }
+  // Aros de espuma alrededor del impacto.
+  const rings = mode==='sink'?3:2;
+  for(let i=0;i<rings;i++){
+    const ring=mesh(new THREE.RingGeometry(0.94,1.0,64),new THREE.MeshBasicMaterial({color:0xbff7ef,transparent:true,opacity:0.55,side:THREE.DoubleSide}),scene,x,.155+i*.004,0);
+    ring.rotation.x=-Math.PI/2;ring.castShadow=false;ring.receiveShadow=false;
+    const startScale = 1.05+i*.28;
+    particles.push({p:ring,v:new THREE.Vector3(0,0,0),life:mode==='sink'?1.2:.9,ring:true,grow:(mode==='sink'?2.8:2.05),fade:(mode==='sink'?1.1:.9),base:startScale});
+  }
+}
+function init(){mobileDevice=matchMedia('(max-width:760px)').matches||navigator.maxTouchPoints>0;scene=new THREE.Scene();scene.background=new THREE.Color(0x102e36);scene.fog=new THREE.FogExp2(0x102e36,.043);const canvas=$('view');const gl=canvas.getContext('webgl2',{alpha:false,antialias:!mobileDevice,powerPreference:mobileDevice?'low-power':'high-performance',depth:true,stencil:false,preserveDrawingBuffer:false});if(!gl)throw new Error('Este navegador no ofrece WebGL 2. Actualiza Chrome/Safari y activa la aceleración gráfica.');renderer=new THREE.WebGLRenderer({canvas,context:gl,antialias:!mobileDevice,alpha:false,powerPreference:mobileDevice?'low-power':'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileDevice?1:1.35));renderer.shadowMap.enabled=!mobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(3,7,9);scene.add(new THREE.HemisphereLight(0x92e8de,0x153117,2.1));const sun=new THREE.DirectionalLight(0xffe5ad,2.5);sun.position.set(-4,10,7);sun.castShadow=!mobileDevice;if(!mobileDevice){sun.shadow.mapSize.set(768,768);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;}scene.add(sun);const light=new THREE.DirectionalLight(0x4fbfff,1.3);light.position.set(9,4,-5);scene.add(light);
+const waterMaterial=new THREE.ShaderMaterial({
+uniforms:{uTime:{value:0},uRipples:{value:Array.from({length:4},()=>new THREE.Vector4(0,0,-20,0))}},
+vertexShader:`
+uniform float uTime;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vViewPosition;
+varying vec3 vLocalPos;
+void main(){
+  vec3 p=position;
+  float t=uTime;
+  float a=p.x*0.22+t*0.72;
+  float b=p.y*0.31-t*0.86;
+  float c=(p.x+p.y)*0.52+t*1.10;
+  float h=0.075*sin(a)+0.045*cos(b)+0.020*sin(c);
+  float dhdx=0.075*0.22*cos(a)+0.020*0.52*cos(c);
+  float dhdy=-0.045*0.31*sin(b)+0.020*0.52*cos(c);
+  p.z+=h;
+  vec3 localNormal=normalize(vec3(-dhdx,-dhdy,1.0));
+  vec4 mvPosition=modelViewMatrix*vec4(p,1.0);
+  vNormal=normalize(normalMatrix*localNormal);
+  vViewPosition=-mvPosition.xyz;
+  vUv=uv;
+  vLocalPos=p;
+  gl_Position=projectionMatrix*mvPosition;
+}`,
+fragmentShader:`
+#include <common>
+#include <tonemapping_pars_fragment>
+#include <colorspace_pars_fragment>
+precision highp float;
+uniform float uTime;
+uniform vec4 uRipples[4];
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vViewPosition;
+varying vec3 vLocalPos;
+void main(){
+  vec3 N=normalize(vNormal);
+  vec3 V=normalize(vViewPosition);
+  float ndv=max(dot(N,V),0.0);
+  float fresnel=pow(1.0-ndv,2.35);
+  float longWave=sin(vLocalPos.x*0.62+vLocalPos.y*0.88+uTime*0.88);
+  float crossWave=cos(vLocalPos.x*1.12-vLocalPos.y*0.48-uTime*0.66);
+  float fineWave=sin(vLocalPos.x*2.4+vLocalPos.y*1.7+uTime*1.75);
+  float depthTint=clamp(0.48+0.20*longWave+0.12*crossWave,0.0,1.0);
+  vec3 deep=vec3(0.008,0.060,0.078);
+  vec3 mid=vec3(0.018,0.165,0.166);
+  vec3 shallow=vec3(0.040,0.285,0.235);
+  vec3 col=mix(deep,mid,depthTint);
+  col=mix(col,shallow,smoothstep(0.55,0.98,depthTint)*0.55);
+  float glintPattern=sin(vLocalPos.x*1.8+uTime*1.25)*cos(vLocalPos.y*2.1-uTime*0.92);
+  float glints=pow(max(glintPattern,0.0),13.0);
+  float causticBase=sin(vLocalPos.x*1.35+uTime*0.35)*cos(vLocalPos.y*1.75-uTime*0.42);
+  float caustics=pow(max(causticBase,0.0),3.0);
+  float ring=0.0;
+  for(int i=0;i<4;i++){
+    vec4 r=uRipples[i];float age=uTime-r.z;
+    if(age>=0.0 && age<2.8){
+      float d=length(vLocalPos.xy-r.xy);float radius=age*1.85;
+      float envelope=exp(-age*1.1)*min(r.w,1.6);
+      ring+=(1.0-smoothstep(0.025,0.14,abs(d-radius)))*envelope;
+      ring+=0.45*(1.0-smoothstep(0.025,0.10,abs(d-radius*0.68)))*envelope;
+    }
+  }
+  vec2 flow=vLocalPos.xy+vec2(uTime*.28,uTime*.09);
+  float stream=sin(flow.x*3.1+flow.y*.7+sin(flow.y*2.2)*1.8)*cos(flow.y*4.1-flow.x*.45);
+  float micro=sin(flow.x*8.5+flow.y*3.2)*cos(flow.y*9.4-flow.x*2.1);
+  float streaks=pow(max(0.0,stream*.75+micro*.25),5.0);
+  col+=vec3(.19,.37,.34)*streaks*.23;
+  col+=vec3(.012,.036,.031)*fineWave;
+  float sheen=pow(max(0.0, dot(N,normalize(V+vec3(-.35,.45,.8)))),28.0);
+  col+=vec3(.32,.46,.44)*sheen*.28;
+  vec3 lightDir=normalize(vec3(-0.35,0.82,0.46));
+  float diffuse=0.72+0.28*max(dot(N,lightDir),0.0);
+  col*=diffuse;
+  col+=vec3(0.34,0.58,0.49)*glints*0.30;
+  col+=vec3(0.10,0.30,0.25)*caustics*0.18;
+  col+=vec3(0.20,0.52,0.43)*ring*0.34;
+  col=mix(col,vec3(0.22,0.43,0.39),fresnel*0.28);
+  gl_FragColor=vec4(col,1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+side:THREE.DoubleSide,depthWrite:true,toneMapped:true
+});
+waterUniforms=waterMaterial.uniforms;
+water=mesh(new THREE.PlaneGeometry(90,45,mobileDevice?48:96,mobileDevice?28:56),waterMaterial,scene,10,0,0);water.rotation.x=-Math.PI/2;water.castShadow=false;water.receiveShadow=false;
 const leaf=mat(0x4b9e43),edge=mat(0x285b36),vein=mat(0x87c865),stone=mat(0x626b63);const shape=new THREE.Shape();shape.moveTo(0,0);for(let a=.32;a<Math.PI*2-.32;a+=.08)shape.lineTo(Math.cos(a),Math.sin(a));shape.lineTo(Math.cos(Math.PI*2-.32),Math.sin(Math.PI*2-.32));shape.closePath();const lg=new THREE.ExtrudeGeometry(shape,{depth:.1,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});lg.rotateX(-Math.PI/2);
 for(let i=0;i<=maxStep;i++){const g=new THREE.Group();g.position.set(at(i),.2,0);scene.add(g);if(i===0){mesh(new THREE.CylinderGeometry(1.17,1.32,.4,12),stone,g,0,-.05,0);mesh(new THREE.CylinderGeometry(1.13,1.2,.12,16),edge,g,0,.18,0)}else{mesh(lg,leaf,g);for(let a=.6;a<6;a+=.85){const v=mesh(new THREE.BoxGeometry(.72,.015,.026),vein,g,Math.cos(a)*.4,.13,Math.sin(a)*.4);v.rotation.y=-a}const c=document.createElement('canvas');c.width=256;c.height=128;const t=c.getContext('2d');t.fillStyle='#f0ffd6';t.font='bold 50px sans-serif';t.textAlign='center';t.fillText(mult[i].toFixed(2)+'×',128,78);const tex=new THREE.CanvasTexture(c);const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));label.position.set(0,.32,-1.3);label.scale.set(1.7,.85,1);g.add(label)}pads.push(g)}
-frog=new THREE.Group();scene.add(frog);const green=mat(0x79c840,.36),dark=mat(0x398e37),cream=mat(0xd9eb9c,.5),white=mat(0xffe8a8,.24),black=mat(0x102322,.18);sphere(frog,dark,0,.39,-.08,.56,.47,.66);sphere(frog,green,0,.53,.23,.63,.43,.52);sphere(frog,cream,0,.22,.34,.42,.27,.43);for(const s of [-1,1]){sphere(frog,green,s*.39,.83,.27,.28,.29,.27);sphere(frog,white,s*.39,.87,.43,.22,.23,.18);sphere(frog,black,s*.39,.87,.57,.09,.15,.075);sphere(frog,dark,s*.52,.17,-.36,.27,.2,.45);sphere(frog,green,s*.56,.06,.25,.26,.1,.35);sphere(frog,green,s*.37,.12,.58,.13,.12,.27);for(let k=0;k<3;k++)sphere(frog,green,s*.56+(k-1)*.13,.055,.48,.085,.06,.14)}placeFrog();
-const trunk=mat(0x594636),branchMat=mat(0x6d5238),fol=mat(0x276f4b),fol2=mat(0x194c3d),bushMat=mat(0x3e8a43),fernMat=mat(0x6ebd57);let seed=42;const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
-// Árboles completos agrupados desde la raíz: tronco, ramas, copa y matas caen como una sola pieza.
-function makeTree(x,z,scale=1){const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);const h=(2.5+rnd()*1.0)*scale;mesh(new THREE.CylinderGeometry(.13*scale,.28*scale,h,8),trunk,root,0,h/2,0);for(let b=0;b<3;b++){const arm=mesh(new THREE.CylinderGeometry(.055*scale,.11*scale,h*.38,7),branchMat,root,(b-1)*.28*scale,h*.65,(b%2?-.22:.22)*scale);arm.rotation.z=(b-1)*-.62;arm.rotation.x=(b%2?-.35:.35)}for(let k=0;k<5;k++){sphere(root,k%2?fol:fol2,(rnd()-.5)*1.45*scale,h+(rnd()-.25)*.9*scale,(rnd()-.5)*1.25*scale,(.8+rnd()*.45)*scale,(.75+rnd()*.45)*scale,(.8+rnd()*.45)*scale)}
-// Matitas, helechos y hojas en la base: también forman parte del grupo que se hunde.
-for(let k=0;k<4;k++){const bx=(rnd()-.5)*1.25*scale,bz=(rnd()-.5)*.9*scale;sphere(root,bushMat,bx,.27*scale,bz,.42*scale,.34*scale,.42*scale);for(let q=0;q<3;q++){const leaf=mesh(new THREE.ConeGeometry(.09*scale,.7*scale,6),fernMat,root,bx+(rnd()-.5)*.22*scale,.48*scale,bz+(rnd()-.5)*.22*scale);leaf.rotation.z=(rnd()-.5)*1.2;leaf.rotation.x=(rnd()-.5)*.7}}
-const item={root,x,z,side:Math.sign(z),falling:false,elapsed:0,splashDone:false};trees.push(item);return item}
-for(let i=1;i<=maxStep;i++){const x=at(i)+.35;makeTree(x,6.8,.95+rnd()*.08);makeTree(x,-7.8,.88+rnd()*.10)}
-// Vegetación lejana y luciérnagas pequeñas, siempre detrás del área de juego.
-for(let i=0;i<18;i++){const x=-8+rnd()*48,z=(i%2?1:-1)*(13+rnd()*3),h=2+rnd()*2.4;const back=new THREE.Group();back.position.set(x,0,z);scene.add(back);mesh(new THREE.CylinderGeometry(.1,.22,h,6),trunk,back,0,h/2,0);for(let k=0;k<3;k++)sphere(back,k%2?fol:fol2,(rnd()-.5),h+(rnd()-.2)*.6,(rnd()-.5),.9+rnd()*.5,.8+rnd()*.4,.9+rnd()*.5);if(i<12){const f=mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffe788}),scene,x,.5+rnd()*2,z*.65);fireflies.push({f,y:f.position.y,t:rnd()*8})}}
-const resize=()=>{const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=r.width<600?55:43;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe($('stage'));resize();clock=new THREE.Clock();renderer.setAnimationLoop(frame);ready=true;status('Inicia una ronda de demostración. Los árboles caerán completos al avanzar.');renderUI()}
-function toppleTreesNear(x){for(const tr of trees){if(!tr.falling&&Math.abs(tr.x-x)<1.0){tr.falling=true;tr.elapsed=0;tr.splashDone=false}}}
-function splashAt(x,z){for(let i=0;i<22;i++){const p=mesh(new THREE.SphereGeometry(.055,8,6),new THREE.MeshBasicMaterial({color:0x9cece1,transparent:true,opacity:.95}),scene,x,.08,z);particles.push({p,v:new THREE.Vector3((Math.random()-.5)*2.5,Math.random()*2.2+.65,(Math.random()-.5)*2.5),life:.85})}}
-function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;const elapsed=Math.floor((Date.now()-sessionStart)/1000);if(elapsed!==lastTimerPaint){lastTimerPaint=elapsed;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=String(elapsed%60).padStart(2,'0');$('sessionTimer').textContent='Sesión: '+mm+':'+ss}for(const tr of trees){if(!tr.falling)continue;tr.elapsed+=dt;const fallTime=.62,sinkTime=1.05;if(tr.elapsed<fallTime){const p=Math.min(tr.elapsed/fallTime,1),ease=1-Math.pow(1-p,3);tr.root.rotation.x=(-tr.side)*(Math.PI*.47)*ease;if(p>.72&&!tr.splashDone){tr.splashDone=true;splashAt(tr.x,tr.z-tr.side*1.1)}}else{tr.root.rotation.x=(-tr.side)*(Math.PI*.47);const p=Math.min((tr.elapsed-fallTime)/sinkTime,1);tr.root.position.y=-2.35*p;tr.root.scale.setScalar(1-.12*p);if(p>=1)tr.root.visible=false}}
-const pos=water.geometry.attributes.position;for(let i=0;i<pos.count;i++)pos.setZ(i,.035*Math.sin(pos.getX(i)*1.8+t*1.4)+.025*Math.cos(pos.getY(i)*2-t));pos.needsUpdate=true;water.geometry.computeVertexNormals();for(let i=0;i<pads.length;i++){pads[i].position.y=.2+.025*Math.sin(t*1.8+i)}for(const q of fireflies)q.f.position.y=q.y+Math.sin(t+q.t)*.22;for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.v.y-=5*dt;p.p.position.addScaledVector(p.v,dt);p.p.material.opacity=Math.max(0,p.life/.7);if(p.life<=0){scene.remove(p.p);p.p.geometry.dispose();p.p.material.dispose();particles.splice(i,1)}}if(animateJump){let j=animateJump;j.t+=dt;let p=Math.min(j.t/.65,1);frog.position.x=THREE.MathUtils.lerp(j.from,j.to,p);frog.position.y=.38+Math.sin(p*Math.PI)*1.45-(j.ok?0:Math.pow(p,4)*.7);frog.rotation.z=Math.sin(p*Math.PI)*.15;if(p>=1){animateJump=null;j.done()}}const x=frog.position.x;const mobile=camera.aspect<1;const target=new THREE.Vector3(x+(mobile?1.2:2.5),5.9,mobile?9:8.3);camera.position.lerp(target,1-Math.exp(-dt*5));camera.lookAt(camera.position.x+(mobile?.4:.9),.15,0);renderer.render(scene,camera)}
-$('stake').onchange=renderUI;$('sound').onclick=()=>{sound=!sound;$('sound').textContent='Sonido: '+(sound?'sí':'no');beep()};$('start').onclick=()=>{bet=Number($('stake').value);if(!ready||active||busy||bet>balance)return;balance-=bet;step=0;active=true;placeFrog();
+frog=new THREE.Group();scene.add(frog);frogBody=new THREE.Group();frog.add(frogBody);
+const green=mat(0x79c840,.34),dark=mat(0x398e37,.47),cream=mat(0xd9eb9c,.5),white=mat(0xe5c068,.24),black=mat(0x102322,.18),shine=mat(0xffffff,.12),spot=mat(0x4a9c31,.48);
+sphere(frogBody,dark,0,.39,-.08,.56,.47,.66);sphere(frogBody,green,0,.53,.23,.63,.43,.52);sphere(frogBody,cream,0,.22,.34,.42,.27,.43);
+for(const side of [-1,1]){
+ sphere(frogBody,green,side*.39,.83,.27,.28,.29,.27);sphere(frogBody,white,side*.39,.87,.43,.22,.23,.18);const eye=sphere(frogBody,black,side*.39,.87,.57,.075,.15,.065);pupils.push(eye);sphere(frogBody,shine,side*.39-.025,.92,.622,.024,.025,.015);sphere(frogBody,black,side*.14,.58,.735,.028,.019,.012);
+ for(let i=0;i<4;i++)sphere(frogBody,spot,side*(.43+.035*Math.sin(i)),.55+.045*Math.sin(i*2),-.39+i*.16,.045,.035,.065);
+ const hind=new THREE.Group();hind.position.set(side*.40,.20,-.27);frog.add(hind);sphere(hind,dark,side*.12,-.03,-.09,.27,.2,.45);sphere(hind,green,side*.17,-.10,.28,.26,.1,.35);for(let k=0;k<3;k++)sphere(hind,green,side*.16+(k-1)*.13,-.11,.50,.085,.06,.14);legs.push({g:hind,back:true});
+ const fore=new THREE.Group();fore.position.set(side*.36,.17,.36);frog.add(fore);sphere(fore,green,0,-.03,.15,.13,.12,.27);for(let k=0;k<3;k++)sphere(fore,green,(k-1)*.065,-.085,.35,.05,.035,.10);legs.push({g:fore,back:false});
+}placeFrog();
+// Escenario despejado: se eliminó por completo la generación de árboles, troncos, arbustos y luciérnagas.
+const resize=()=>{const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.fov=r.width<600?55:43;camera.updateProjectionMatrix()};if('ResizeObserver' in window)new ResizeObserver(resize).observe($('stage'));else window.addEventListener('resize',resize,{passive:true});resize();clock=new THREE.Clock();renderer.setAnimationLoop(frame);ready=true;status('Escenario listo: río abierto, agua en movimiento y efectos de chapoteo.');renderUI()}
+function triggerWaterRipple(worldX,worldZ=0,strength=1){if(!waterUniforms||!clock)return;waterUniforms.uRipples.value[rippleSlot].set(worldX-10,-worldZ,clock.elapsedTime,strength);rippleSlot=(rippleSlot+1)%4;}
+function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;const elapsed=Math.floor((Date.now()-sessionStart)/1000);if(elapsed!==lastTimerPaint){lastTimerPaint=elapsed;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=String(elapsed%60).padStart(2,'0');$('sessionTimer').textContent='Sesión: '+mm+':'+ss}waterUniforms.uTime.value=t;
+for(let i=0;i<pads.length;i++){if(pads[i].visible&&(!sinkAnimation||pads[i]!==sinkAnimation.pad)){const age=t-(pads[i].userData.impact??-100);const dip=age>=0&&age<.85?.13*Math.exp(-age*4)*Math.sin(age*13):0;pads[i].position.y=i===0?.2:.2+.038*Math.sin(t*1.5+i*.77)-dip;pads[i].rotation.z=i===0?0:dip*.55+.022*Math.sin(t*1.25+i);pads[i].rotation.x=i===0?0:.018*Math.sin(t*1.35+i*.7);}}for(const q of fireflies)q.f.position.y=q.y+Math.sin(t+q.t)*.22;for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;if(p.ring){const lived=Math.max(0,1-p.life/(p.fade||1));const s=(p.base||1)+lived*(p.grow||2);p.p.scale.set(s,s,s);p.p.material.opacity=Math.max(0,0.55*(1-lived));}else{p.v.y-=5*dt;p.p.position.addScaledVector(p.v,dt);p.p.material.opacity=Math.min(.95,Math.max(0,p.life/.3));}if(p.life<=0||(!p.ring&&p.p.position.y<-.12)){scene.remove(p.p);p.p.geometry.dispose();p.p.material.dispose();particles.splice(i,1)}}if(frogBody&&frog.visible){const jumpPhase=animateJump?Math.sin(Math.PI*Math.min(animateJump.t/.65,1)):0;const idle=!animateJump&&!sinkAnimation;frogBody.scale.set(1,1+(idle?.025*Math.sin(t*2.3):-.08*jumpPhase),1+.07*jumpPhase);for(const leg of legs)leg.g.rotation.x=(leg.back?-.72:.48)*jumpPhase;const blink=idle&&((t+1.2)%5.8)<.14?.12:1;for(const eye of pupils)eye.scale.y=.15*blink;if(idle&&step>0&&pads[step]?.visible)frog.position.y=.38+(pads[step].position.y-.2);}
+if(animateJump){let j=animateJump;j.t+=dt;let p=Math.min(j.t/.65,1);frog.position.x=THREE.MathUtils.lerp(j.from,j.to,p);frog.position.y=.38+Math.sin(p*Math.PI)*1.45;frog.rotation.z=Math.sin(p*Math.PI)*.15;if(p>=1){animateJump=null;j.done()}}
+if(sinkAnimation){
+  const a=sinkAnimation;
+  a.t+=dt;
+  const p=Math.min(a.t/1.45,1);
+  const ease=p*p*(3-2*p);
+  // La hoja se inclina, se hunde y luego desaparece por completo bajo el agua.
+  a.pad.position.y=a.padY-2.25*ease;
+  a.pad.rotation.z=a.padRotZ+0.42*ease;
+  a.pad.rotation.x=a.padRotX-0.18*ease;
+  const sinkX=a.x;
+  frog.position.x=sinkX;
+  frog.position.y=a.frogY-2.45*ease;
+  frog.rotation.z=0.34*ease;
+  frog.rotation.x=-0.18*ease;
+  // The opaque water hides submerged meshes. Never modify shared leaf materials.
+  if(p>0.42) a.pad.children.forEach(o=>{if(o.isSprite)o.visible=false;});
+  if(!a.sinkBurst && p>0.1){a.sinkBurst=true;splash(sinkX,1.55,'sink');}
+  if(p>=1){a.pad.visible=false;frog.visible=false;sinkAnimation=null;busy=false;status('La rana y la hoja se hundieron y desaparecieron bajo el río. Ronda terminada.');renderUI()}
+}
+const x=frog.position.x;const mobile=camera.aspect<1;const target=new THREE.Vector3(x+(mobile?3.0:3.5),mobile?8.0:8.6,mobile?12.0:12.5);camera.position.lerp(target,1-Math.exp(-dt*4.5));camera.lookAt(x+(mobile?3.0:3.5),.12,0);renderer.render(scene,camera)}
+$('stake').onchange=renderUI;function updateSoundButton(){$('sound').textContent=sound?'🔊 Sonido: sí':'🔇 Sonido: no';$('sound').setAttribute('aria-pressed',String(sound));} $('sound').onclick=async()=>{sound=!sound;updateSoundButton();if(master)master.gain.value=sound?volume:0;if(sound){if(await unlockAudio())waterSound('land');}else{$('audioStatus').textContent='Audio desactivado.';}};$('testAudio').onclick=async()=>{sound=true;updateSoundButton();if(Number($('volume').value)===0){$('volume').value=85;volume=.85;$('volumeValue').textContent='85%';}if(master)master.gain.value=volume;if(await unlockAudio())waterSound('sink');};$('volume').oninput=()=>{volume=Number($('volume').value)/100;$('volumeValue').textContent=$('volume').value+'%';if(master)master.gain.value=sound?volume:0;};$('start').onclick=()=>{void unlockAudio();bet=Number($('stake').value);if(!ready||active||busy||bet>balance)return;balance-=bet;step=0;active=true;sinkAnimation=null;frog.visible=true;pads.forEach(p=>{p.visible=true;p.userData.impact=-100;p.position.y=.2;p.rotation.set(0,0,0);p.children.forEach(o=>o.visible=true);p.traverse(o=>{if(o.isSprite){o.material.transparent=true;o.material.opacity=1;}})});frog.traverse(o=>{if(o.material&&'opacity' in o.material){o.material.transparent=false;o.material.opacity=1;}});placeFrog();
 // En esta demo el punto de colapso se sortea una sola vez al iniciar la ronda.
 // Las probabilidades acumuladas son P(llegar al nivel k)=0.96/multiplicador[k].
 // En producción, el GNA debe ejecutarse en el servidor y certificarse; nunca confiar en el cliente.
 const u=new Uint32Array(1);crypto.getRandomValues(u);const draw=u[0]/4294967296;safeSteps=0;for(let k=1;k<=maxStep;k++){if(draw<RTP/mult[k])safeSteps=k;else break}
-toppleTreesNear(at(0));status('Resultado de demostración fijado para esta ronda. Salta o cobra después del primer salto.');renderUI()};$('jump').onclick=()=>{if(!active||busy||step>=maxStep)return;busy=true;renderUI();beep(550);const ok=(step+1)<=safeSteps;animateJump={from:at(step),to:at(step+1),ok,t:0,done(){busy=false;if(ok){step++;placeFrog();toppleTreesNear(at(step));beep(700);status(step===maxStep?'¡Llegaste a 24.00×! Cobra tus créditos ficticios.':'Salto completado. Puedes cobrar o continuar.')}else{splash(at(step+1));active=false;record(false,bet);status('La rana cayó al agua. Ronda terminada.');beep(145)}renderUI()}}};$('collect').onclick=()=>{if(!active||busy||step===0)return;const award=Math.round(bet*mult[step]*100)/100;balance=Math.round((balance+award)*100)/100;active=false;record(true,award-bet);status('Ronda cerrada: '+fmt(award)+' créditos ficticios.');beep(880);renderUI()};$('reset').onclick=()=>{if(busy)return;balance=1000;step=0;active=false;safeSteps=0;history=[];$('history').innerHTML='<small>Sin rondas todavía</small>';if(ready)placeFrog();status(ready?'Demo reiniciada.':'Motor 3D no disponible.');renderUI()};renderUI();try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');init()}catch(e){console.error(e);$('error').style.display='grid';status('Motor 3D no disponible.');renderUI()}
+status('Resultado de demostración fijado. Río abierto y recorrido totalmente despejado. Salta o cobra después del primer salto.');renderUI()};$('jump').onclick=()=>{void unlockAudio();if(!active||busy||step>=maxStep)return;busy=true;renderUI();pads[step].userData.impact=clock.elapsedTime;splash(at(step),.85,'takeoff');const ok=(step+1)<=safeSteps;animateJump={from:at(step),to:at(step+1),ok,t:0,done(){if(ok){busy=false;step++;placeFrog();splash(at(step),1.2,'land');const pad=pads[step];pad.userData.impact=clock.elapsedTime;status(step===maxStep?'¡Llegaste a 24.10×! Cobra tus créditos ficticios.':'¡Chapoteo! Aterrizaste sobre la hoja. Puedes cobrar o continuar.')}else{const failedStep=step+1;step=failedStep;frog.position.x=at(failedStep);splash(at(failedStep),1.05,'land');active=false;record(false,bet);const pad=pads[failedStep];sinkAnimation={pad,x:at(failedStep),t:0,padY:pad.position.y,padRotX:pad.rotation.x,padRotZ:pad.rotation.z,frogY:frog.position.y,sinkBurst:false};busy=true;status('¡La hoja cedió! La rana y la hoja se hunden hasta desaparecer…');}renderUI()}}};$('collect').onclick=()=>{if(!active||busy||step===0)return;const award=Math.round(bet*mult[step]*100)/100;balance=Math.round((balance+award)*100)/100;active=false;record(true,award-bet);status('Ronda cerrada: '+fmt(award)+' créditos ficticios.');beep(880);renderUI()};$('reset').onclick=()=>{if(busy)return;balance=1000;step=0;active=false;safeSteps=0;sinkAnimation=null;history=[];$('history').innerHTML='<small>Sin rondas todavía</small>';if(ready){frog.visible=true;pads.forEach(p=>{p.visible=true;p.userData.impact=-100;p.position.y=.2;p.rotation.set(0,0,0);p.children.forEach(o=>o.visible=true);p.traverse(o=>{if(o.isSprite){o.material.transparent=true;o.material.opacity=1;}})});frog.traverse(o=>{if(o.material&&'opacity' in o.material){o.material.transparent=false;o.material.opacity=1;}});placeFrog()}status(ready?'Demo reiniciada.':'Motor 3D no disponible.');renderUI()};renderUI();
+async function loadThreeWithFallback(){
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js',
+  'https://unpkg.com/three@0.160.1/build/three.module.js',
+  'https://esm.sh/three@0.160.1?bundle'
+ ];
+ let lastError;
+ for(let i=0;i<sources.length;i++){
+  status(i===0?'Conectando motor 3D…':`Probando servidor 3D alternativo ${i+1}/3…`);
+  try{
+   const mod=await Promise.race([
+    import(sources[i]),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tiempo de espera agotado al descargar Three.js')),14000))
+   ]);
+   if(!mod||!mod.WebGLRenderer)throw new Error('El servidor no entregó el módulo gráfico esperado');
+   return mod;
+  }catch(e){lastError=e;console.warn('Fallo CDN Three.js:',sources[i],e);}
+ }
+ throw lastError||new Error('No se pudo descargar Three.js desde los servidores disponibles');
+}
+async function boot3D(){
+ $('error').style.display='none';$('start').disabled=true;status('Cargando escenario 3D para tu dispositivo…');
+ try{THREE=await loadThreeWithFallback();status('Preparando gráficos 3D…');init();}
+ catch(e){console.error(e);$('errorDetail').textContent=(e&&e.message?e.message:'Error desconocido')+' Si estás en móvil, prueba Chrome actualizado con aceleración gráfica activada y vuelve a tocar Reintentar.';$('error').style.display='grid';status('No se pudo iniciar el escenario 3D.');renderUI();}
+}
+$('retry3d').onclick=()=>{void boot3D()};
+void boot3D();
 </script></body></html>
